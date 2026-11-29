@@ -24,8 +24,13 @@ function ArchiveHome() {
   const [active, setActive] = useState(0)
   const [expanded, setExpanded] = useState({}) // 묶음별 '더 보기'로 펼침
   // AI 질문(Hybrid RAG) — 서버가 '쓸 수 있음'이라고 할 때만 '검색 | AI 질문' 전환이 보인다
-  const chat = useArchiveChat()
+  const chat = useArchiveChat(isAdmin)
   const [mode, setMode] = useState('search')
+  // 관리자 모드를 끄는 등으로 AI 질문을 쓸 수 없게 되면 검색으로 되돌린다
+  const chatAvailable = Boolean(chat.status?.available)
+  useEffect(() => {
+    if (!chatAvailable) setMode('search')
+  }, [chatAvailable])
   const [graphOpen, setGraphOpen] = useState(false) // 누구나 여는 읽기 전용 그래프 보기
   const asking = mode === 'ask'
   // 대화가 있으면 대표 그림을 숨기고 [대화 칸 → 입력창] 순서로 — 대화가 화면을 쭉 쓴다

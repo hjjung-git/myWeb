@@ -23,14 +23,22 @@ function load() {
   }
 }
 
-export function useArchiveChat() {
+// isAdmin: 관리자 모드가 바뀌면 '쓸 수 있는지'를 다시 묻는다(공개 전에는 관리자에게만 열려 있으므로,
+// 관리자로 전환한 직후 새로고침 없이 '검색 | AI 질문' 전환이 보이게).
+export function useArchiveChat(isAdmin) {
   const [status, setStatus] = useState(null)
   const [store, setStore] = useState(load)
   const [asking, setAsking] = useState(false)
 
   useEffect(() => {
-    apiGet('/api/chat/status').then(setStatus).catch(() => setStatus({ available: false }))
-  }, [])
+    let alive = true // 빠르게 전환할 때 늦게 온 옛 응답은 버린다
+    apiGet('/api/chat/status')
+      .then((s) => alive && setStatus(s))
+      .catch(() => alive && setStatus({ available: false }))
+    return () => {
+      alive = false
+    }
+  }, [isAdmin])
 
   // 바뀔 때마다 저장(저장이 안 되는 환경이면 화면에서만 유지)
   useEffect(() => {
