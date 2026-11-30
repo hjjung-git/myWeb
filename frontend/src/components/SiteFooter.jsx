@@ -11,7 +11,6 @@ function SiteFooter() {
       <nav className="footer-contact" aria-label="연락처">
         <span className="footer-label">Contact</span>
         <a href="mailto:jaeroj9@gmail.com">jaeroj9@gmail.com</a>
-        <a href="tel:+821092851019">010-9285-1019</a>
         <a href="https://github.com/hjjung-git" target="_blank" rel="noreferrer">
           github.com/hjjung-git
         </a>

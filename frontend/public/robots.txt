@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /portfolio/new
+Disallow: /archive/new
+Disallow: /codebase/new
+
+Sitemap: https://hnjnjng.win/sitemap.xml

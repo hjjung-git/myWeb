@@ -28,6 +28,7 @@ import ArchiveDetail from './pages/ArchiveDetail.jsx'
 import ArchiveForm from './pages/ArchiveForm.jsx'
 import CodebaseDetail from './pages/CodebaseDetail.jsx'
 import CodebaseForm from './pages/CodebaseForm.jsx'
+import NotFound from './pages/NotFound.jsx'
 import './App.css'
 
 // 주소의 깊이 — "/"=0, "/archive"·"/portfolio"=1, "/portfolio/3"·"/archive/new"=2 …
@@ -69,6 +70,17 @@ function App() {
       observer.disconnect()
     }
   }, [])
+
+  // 브라우저 탭 이름 — 영역마다 다르게(공유·북마크·탭이 여러 개일 때 구분되게)
+  useEffect(() => {
+    const p = location.pathname
+    const area = [
+      [/^\/about/, 'About'], [/^\/skills/, 'Skills'], [/^\/portfolio/, 'Projects'],
+      [/^\/educations/, '교육'], [/^\/certifications/, '어학·자격증'],
+      [/^\/(archive|codebase)/, 'Archive'],
+    ].find(([re]) => re.test(p))?.[1]
+    document.title = area ? `${area} · 정현진` : '정현진 — 포트폴리오 · Archive'
+  }, [location.pathname])
 
   // Codebase는 Archive 안(오른쪽 사이드바)으로 들어갔으므로 헤더 로고는 둘 다 Archive 홈으로 간다.
   const areaName = location.pathname.startsWith('/archive') || location.pathname.startsWith('/codebase') ? 'archive' : null
@@ -125,6 +137,7 @@ function App() {
                 <Route path="/codebase" element={<Navigate to="/archive" replace />} />
                 <Route path="/codebase/new" element={<CodebaseForm />} />
                 <Route path="/codebase/:id/edit" element={<CodebaseForm />} />
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </main>
             <SiteFooter />

@@ -121,10 +121,13 @@ function PortfolioDetail() {
               {item.linkUrl && (
                 <div className="spec-cell">
                   <dt>저장소 / 링크</dt>
-                  <dd>
-                    <a href={item.linkUrl} target="_blank" rel="noreferrer" className="portfolio-link-inline">
-                      {item.linkUrl.replace(/^https?:\/\//, '')}
-                    </a>
+                  <dd className="spec-links">
+                    {/* 링크 칸에 주소를 여러 개 적을 수 있다(공백·쉼표·'·'로 구분) */}
+                    {item.linkUrl.split(/[\s,·|]+/).filter((u) => /^https?:\/\//.test(u)).map((u) => (
+                      <a key={u} href={u} target="_blank" rel="noreferrer" className="portfolio-link-inline">
+                        {u.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                      </a>
+                    ))}
                   </dd>
                 </div>
               )}

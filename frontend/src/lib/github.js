@@ -17,9 +17,10 @@ export function languageColor(name) {
   return `hsl(${h} 55% 52%)`
 }
 
-// "https://github.com/owner/repo(.git)(/…)" → { owner, repo }, 아니면 null
+// "https://github.com/owner/repo(.git)(/…)" → { owner, repo }, 아니면 null.
+// 링크 칸에 주소가 여러 개("https://사이트 · https://github.com/…")여도 GitHub 주소를 찾아 쓴다.
 export function parseRepo(url) {
-  const m = /^https?:\/\/(?:www\.)?github\.com\/([^/\s]+)\/([^/\s#?]+)/i.exec(url || '')
+  const m = /(?:^|[\s·,|])https?:\/\/(?:www\.)?github\.com\/([^/\s]+)\/([^/\s#?,·|]+)/i.exec(' ' + (url || ''))
   if (!m) return null
   return { owner: m[1], repo: m[2].replace(/\.git$/i, '') }
 }

@@ -4249,3 +4249,41 @@ html:not([data-reduce-motion]) .sb-fill { animation: sb-grow 0.9s cubic-bezier(0
   color: var(--accent-strong);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
+
+/* ---- 404 ---- */
+.not-found {
+  max-width: 560px;
+  margin: 12vh auto 6rem;
+  text-align: center;
+}
+.not-found-code {
+  font-family: var(--font-mono);
+  font-size: clamp(4rem, 14vw, 7rem);
+  font-weight: 500;
+  line-height: 1;
+  margin: 0 0 1rem;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+.not-found-text {
+  color: var(--text-dim);
+  margin: 0.5rem 0 1.8rem;
+}
+.not-found-links {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* 한눈에 보기는 가로로 넓은 그림이라 휴대폰 폭에서는 숨긴다(기술·프로젝트 섹션에 같은 내용이 있음) */
+@media (max-width: 720px) {
+  .overview-section { display: none; }
+}
+
+/* 프로젝트 명세의 링크가 여러 개일 때 줄 바꿈해 나열 */
+.spec-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+}

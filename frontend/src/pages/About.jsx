@@ -17,7 +17,6 @@ const PROFILE = [
   { label: '이름', value: '정현진' },
   { label: '학력', value: '금오공과대학교 컴퓨터공학 · 2027.02 졸업예정' },
   { label: '이메일', value: 'jaeroj9@gmail.com', href: 'mailto:jaeroj9@gmail.com' },
-  { label: '연락처', value: '010-9285-1019', href: 'tel:+821092851019' },
   { label: 'GitHub', value: 'github.com/hjjung-git', href: 'https://github.com/hjjung-git' },
 ]
 
