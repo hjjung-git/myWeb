@@ -24,7 +24,7 @@ function ProfileCard() {
   return (
     <div className="about-profile">
       <p className="about-name">정현진</p>
-      <p className="about-role">Forward Deployed Engineer 지향 · Data &amp; Backend</p>
+      <p className="about-role">Database Engineer · Data &amp; Backend</p>
       <dl className="profile-list">
         {PROFILE.map((row) => (
           <div key={row.label}>
@@ -71,11 +71,11 @@ function About({ full = false }) {
             정형 데이터와 연결 구조를 함께 다루는 엔지니어로 성장하고 있습니다.
           </p>
           <p className="lede">
-            커리어 방향은 Forward Deployed Engineer입니다. 사내 폐쇄망에서 처음 접하는 도메인의 민감한 내부
-            데이터를 다루며 온톨로지를 설계했던 경험처럼, 현장의 낯선 업무와 제약을 빠르게 파악해 데이터
-            모델과 구현으로 옮기는 일에 강점을 쌓고 있습니다. 같은 맥락에서 Claude API 기반 멀티세션 협업
-            도구(RallyPoint)를 기획하며, 기존 프레임워크를 비교·검토해 필요한 곳에 직접 구현하는 판단력도
-            기르고 있습니다.
+            데이터베이스를 안정적으로 운영하는 것을 기본으로, 현장의 낯선 업무와 제약을 빠르게 파악해 데이터
+            모델과 구현으로 옮기는 일에 강점을 쌓고 있습니다. 현장실습에서는 사내 폐쇄망의 민감한 내부 데이터를
+            다루며 온톨로지를 설계하고, 배관 도면을 인식해 기준 목록과 대조하는 도구(IsoFlow)를 직접
+            개발했습니다. 개인적으로는 Claude API 기반 멀티세션 협업 도구(RallyPoint)를 만들며, 기존
+            프레임워크를 비교·검토해 필요한 곳에 직접 구현하는 판단력도 기르고 있습니다.
           </p>
         </div>
         <div className="hero-cta">
@@ -93,11 +93,11 @@ function About({ full = false }) {
       <section className="hero-screen">
         <div className="hero-inner">
           <div className="hero-copy">
-            <p className="hero-role">FORWARD DEPLOYED ENGINEER · DATA &amp; BACKEND</p>
+            <p className="hero-role">DATABASE ENGINEER · DATA &amp; BACKEND</p>
             <h1>정현진</h1>
             <p className="tagline">
-              낯선 도메인의 데이터를 빠르게 이해하고, 고객의 문제를 실제로 동작하는 시스템으로 연결하는
-              Forward Deployed Engineer를 지향합니다.
+              오늘의 데이터를 지키고, 내일의 지식을 연결합니다. 안정적인 데이터베이스 운영 위에
+              그래프와 AI를 잇는 엔지니어를 지향합니다.
             </p>
             <div className="hero-cta">
               <Link to="/archive" className="btn-primary">Archive 둘러보기 →</Link>

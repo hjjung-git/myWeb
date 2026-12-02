@@ -50,7 +50,7 @@ function HeroGraph() {
       <g className="hg-core">
         <circle className="hg-core-halo" cx={C[0]} cy={C[1]} r="58" />
         <circle cx={C[0]} cy={C[1]} r="42" />
-        <text x={C[0]} y={C[1] + 6} textAnchor="middle">FDE</text>
+        <text x={C[0]} y={C[1] + 6} textAnchor="middle">DATA</text>
       </g>
     </svg>
   )
