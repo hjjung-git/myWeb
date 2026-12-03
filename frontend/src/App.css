@@ -4371,3 +4371,32 @@ html:not([data-reduce-motion]) .sb-fill { animation: sb-grow 0.9s cubic-bezier(0
 .ovg-k-project { background: var(--text); border-radius: 3px; }
 .ovg-k-cat { border: 2px solid var(--text-faint); transform: rotate(45deg) scale(0.8); }
 .ovg-note { flex-basis: 100%; }
+
+/* ---- 프로젝트 상세 머리: 제목 한 줄, [요약 | 작은 썸네일], 명세 3칸 (2026-12) ---- */
+.proj-hero { display: block; margin: 0 0 1.6rem; }
+.proj-hero .proj-hero-title { margin: 0.5rem 0 0.9rem; line-height: 1.25; }
+.proj-hero-row { display: grid; gap: 1.2rem; align-items: center; }
+.proj-hero-row.has-thumb { grid-template-columns: minmax(0, 1fr) 240px; }
+.proj-hero-info { min-width: 0; }
+.proj-hero-summary { margin: 0 0 0.9rem; line-height: 1.6; text-wrap: balance; }
+.proj-hero-row .proj-hero-thumb {
+  width: 240px;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+  justify-self: end;
+}
+.spec-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+.spec-grid .spec-cell .portfolio-tech { margin-top: 0; gap: 0.3rem; }
+.spec-grid .spec-cell .tag { font-size: 0.72rem; }
+@media (max-width: 720px) {
+  .proj-hero-row.has-thumb { grid-template-columns: minmax(0, 1fr); }
+  .proj-hero-row .proj-hero-thumb { width: 100%; max-width: 420px; justify-self: start; }
+  .spec-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 저장소 칸: 링크는 한 줄씩, 넘치면 말줄임 */
+.spec-grid .spec-links { flex-direction: column; align-items: flex-start; }
+.proj-hero-summary { word-break: keep-all; }
+.spec-grid .spec-links a { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }

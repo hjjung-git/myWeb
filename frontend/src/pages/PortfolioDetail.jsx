@@ -5,11 +5,19 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import { splitTech } from '../lib/portfolioApi.js'
 import MarkdownView from '../components/MarkdownView.jsx'
 import BackButton from '../components/BackButton.jsx'
+import FitText from '../components/FitText.jsx'
 import RelatedPosts from '../components/RelatedPosts.jsx'
 import RelatedSnippets from '../components/RelatedSnippets.jsx'
 import LanguageBar from '../components/LanguageBar.jsx'
 import { resolveImageSrc } from '../lib/api.js'
 import { useActiveSection } from '../lib/ActiveSectionContext.jsx'
+
+// 링크 표시 이름: GitHub 저장소는 'GitHub · 저장소명', 그 외는 주소에서 https:// 를 뗀 값
+function linkLabel(url) {
+  const gh = url.match(/github\.com\/[^/\s]+\/([^/\s#?]+)/i)
+  if (gh) return `GitHub · ${gh[1].replace(/\.git$/, '')}`
+  return url.replace(/^https?:\/\//, '').replace(/\/$/, '')
+}
 
 function PortfolioDetail() {
   const { id } = useParams()
@@ -97,15 +105,22 @@ function PortfolioDetail() {
         </>
       ) : (
         <>
+          {/* 제목은 한 줄(넘치면 글자를 줄임) → 아래 줄에 [요약·언어 비율 | 작은 썸네일(오른쪽)] */}
           <header className="proj-hero">
-            {item.thumbnailPath && (
-              <img className="proj-hero-thumb" src={resolveImageSrc(item.thumbnailPath)} alt="" />
-            )}
-            <div className="proj-hero-info">
-              <span className="portfolio-type">프로젝트</span>
-              <h1>{item.title}</h1>
-              {item.summary && <p className="portfolio-summary">{item.summary}</p>}
-              <LanguageBar url={item.linkUrl} legend={6} />
+            <span className="portfolio-type">프로젝트</span>
+            <FitText as="h1" className="proj-hero-title" max={34} min={20}>{item.title}</FitText>
+            <div className={`proj-hero-row${item.thumbnailPath ? ' has-thumb' : ''}`}>
+              <div className="proj-hero-info">
+                {item.summary && (
+                  <FitText as="p" className="portfolio-summary proj-hero-summary" max={17} min={14} overflow="wrap">
+                    {item.summary}
+                  </FitText>
+                )}
+                <LanguageBar url={item.linkUrl} legend={6} />
+              </div>
+              {item.thumbnailPath && (
+                <img className="proj-hero-thumb" src={resolveImageSrc(item.thumbnailPath)} alt="" />
+              )}
             </div>
           </header>
 
@@ -125,14 +140,14 @@ function PortfolioDetail() {
                     {/* 링크 칸에 주소를 여러 개 적을 수 있다(공백·쉼표·'·'로 구분) */}
                     {item.linkUrl.split(/[\s,·|]+/).filter((u) => /^https?:\/\//.test(u)).map((u) => (
                       <a key={u} href={u} target="_blank" rel="noreferrer" className="portfolio-link-inline">
-                        {u.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                        {linkLabel(u)}
                       </a>
                     ))}
                   </dd>
                 </div>
               )}
               {techTags.length > 0 && (
-                <div className="spec-cell spec-wide">
+                <div className="spec-cell">
                   <dt>기술 스택</dt>
                   <dd>
                     <span className="portfolio-tech">
