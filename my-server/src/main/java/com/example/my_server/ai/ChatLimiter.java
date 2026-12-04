@@ -1,5 +1,6 @@
 package com.example.my_server.ai;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -29,6 +30,7 @@ public class ChatLimiter
     private int total;
     private final Map<String, Integer> perIp = new HashMap<>();
 
+    @Autowired   // 생성자가 둘이라 Spring이 쓸 쪽을 지정한다(시계를 받는 쪽은 테스트용)
     public ChatLimiter(AiSettings settings)
     {
         this(settings, Clock.system(SEOUL));
