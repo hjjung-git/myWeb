@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { Link, NavLink, matchPath, useLocation } from 'react-router-dom'
-import { categoryLink, countPosts } from '../lib/archiveTree.js'
+import { categoryLink } from '../lib/archiveTree.js'
 import { keyOf, useOpenKeys } from '../lib/useOpenKeys.js'
 import SideDrawer from './SideDrawer.jsx'
 
@@ -19,24 +19,28 @@ function PostLinks({ posts }) {
 
 // 대분류·중분류·소분류가 각각 따로 접고 펼쳐진다.
 // 분류 이름을 누르면 화면은 그대로 두고 아래 항목만 열고 닫는다 — 글을 눌러야 글이 열린다.
-// 펼친 맨 위의 'OO 모아 보기'는 그 분류 홈(/notes?category=…)으로 간다.
+// 이름 옆 ↗ 아이콘은 그 분류 홈(/notes?category=…)으로 간다(글 수 등은 분류 홈에서).
 function TreeNode({ node, depth, openKeys, onToggle }) {
   const key = keyOf(node.path)
   const isOpen = openKeys.has(key)
 
   return (
     <div className={`tree-node tree-depth-${depth}`}>
-      <button type="button" className="tree-row" onClick={() => onToggle(key)} aria-expanded={isOpen}>
-        <span className="tree-name">{node.name}</span>
-        <span className="tree-arrow" aria-hidden="true">
-          {isOpen ? '▲' : '▼'}
-        </span>
-      </button>
+      <div className="tree-head">
+        <button type="button" className="tree-row" onClick={() => onToggle(key)} aria-expanded={isOpen}>
+          <span className="tree-name">{node.name}</span>
+          <span className="tree-arrow" aria-hidden="true">
+            {isOpen ? '▲' : '▼'}
+          </span>
+        </button>
+        <Link to={categoryLink(...node.path)} className="tree-go" aria-label={`${node.name} 분류 홈으로`} title="분류 홈으로">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7M9 7h8v8" />
+            </svg>
+          </Link>
+      </div>
       {isOpen && (
         <>
-          <Link to={categoryLink(...node.path)} className="tree-all">
-            {node.name} 모아 보기 <em>{countPosts(node)}</em>
-          </Link>
           <PostLinks posts={node.posts} />
           {node.children.map((child) => (
             <TreeNode key={child.name} node={child} depth={depth + 1} openKeys={openKeys} onToggle={onToggle} />

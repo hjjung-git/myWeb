@@ -31,15 +31,18 @@ function CodebaseSidebar({ snippets, error }) {
           const isOpen = openKeys.has(key)
           return (
             <div key={category} className="tree-node tree-depth-0">
-              <button type="button" className="tree-row" onClick={() => toggle(key)} aria-expanded={isOpen}>
-                <span className="tree-name">{category}</span>
-                <span className="tree-arrow" aria-hidden="true">{isOpen ? '▲' : '▼'}</span>
-              </button>
+              <div className="tree-head">
+                <button type="button" className="tree-row" onClick={() => toggle(key)} aria-expanded={isOpen}>
+                  <span className="tree-name">{category}</span>
+                  <span className="tree-arrow" aria-hidden="true">{isOpen ? '▲' : '▼'}</span>
+                </button>
+                <Link to={topicLink(category)} className="tree-go" aria-label={`${category} 분류 홈으로`} title="분류 홈으로">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7M9 7h8v8" />
+            </svg>
+          </Link>
+              </div>
               {isOpen && (
-                <>
-                <Link to={topicLink(category)} className="tree-all">
-                  {category} 모아 보기 <em>{items.length}</em>
-                </Link>
                 <ul className="tree-posts">
                   {items.map((s) => (
                     <li key={s.id}>
@@ -54,7 +57,6 @@ function CodebaseSidebar({ snippets, error }) {
                     </li>
                   ))}
                 </ul>
-                </>
               )}
             </div>
           )
