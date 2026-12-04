@@ -22,13 +22,19 @@ public record PostSummaryResponse(
         String relatedProjectIds,
         String thumbnail
 ) {
-    // 본문의 첫 그림 주소 — 분류 홈 목록의 썸네일로 쓴다(그림이 없으면 null).
-    private static final Pattern FIRST_IMAGE = Pattern.compile("!\\[[^\\]]*\\]\\(([^)\\s]+)\\)");
+    // 분류 홈 목록의 썸네일 — 글 맨 위 '한 장 요약' 그림(대체 텍스트에 summary가 든 그림)을 먼저 쓰고,
+    // 없으면 본문의 첫 그림, 그림이 없으면 null.
+    private static final Pattern IMAGE = Pattern.compile("!\\[([^\\]]*)\\]\\(([^)\\s]+)\\)");
 
     static String firstImage(String content) {
         if (content == null) return null;
-        Matcher m = FIRST_IMAGE.matcher(content);
-        return m.find() ? m.group(1) : null;
+        Matcher m = IMAGE.matcher(content);
+        String first = null;
+        while (m.find()) {
+            if (m.group(1).toLowerCase().contains("summary")) return m.group(2);
+            if (first == null) first = m.group(2);
+        }
+        return first;
     }
 
     public static PostSummaryResponse from(Post post) {
