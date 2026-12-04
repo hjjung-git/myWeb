@@ -165,9 +165,9 @@ function ArchiveHome() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onInputKey}
-          placeholder={asking ? '내 글·코드에 물어보기 (Enter)' : '글·코드 검색'}
+          placeholder={asking ? (chat.outOfQuota ? '오늘 질문을 모두 썼습니다' : '내 글·코드에 물어보기 (Enter)') : '글·코드 검색'}
           aria-label={asking ? '내 글과 코드에 AI로 질문' : '글과 코드 검색'}
-          disabled={asking && chat.asking}
+          disabled={asking && (chat.asking || chat.outOfQuota)}
           autoComplete="off"
           spellCheck="false"
         />
@@ -179,6 +179,16 @@ function ArchiveHome() {
           <kbd className="home-search-hint" aria-hidden="true">/</kbd>
         )}
       </div>
+
+      {asking && chat.quota && (
+        <p className="home-quota" aria-live="polite">
+          {chat.quota.unlimited
+            ? '관리자 — 질문 한도 없음'
+            : chat.quota.total <= 0
+              ? `오늘 방문자 질문 ${chat.quota.limitTotal}회를 모두 썼습니다 · 자정에 다시 열립니다`
+              : `오늘 남은 질문 ${chat.quota.mine}/${chat.quota.limitPerVisitor} · 전체 ${chat.quota.total}/${chat.quota.limitTotal}`}
+        </p>
+      )}
 
       {indexError && <p className="status status-error">글 목록을 불러오지 못했습니다. ({indexError})</p>}
 

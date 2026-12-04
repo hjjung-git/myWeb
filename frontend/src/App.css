@@ -4400,3 +4400,6 @@ html:not([data-reduce-motion]) .sb-fill { animation: sb-grow 0.9s cubic-bezier(0
 .spec-grid .spec-links { flex-direction: column; align-items: flex-start; }
 .proj-hero-summary { word-break: keep-all; }
 .spec-grid .spec-links a { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* AI 질문: 방문자 남은 질문 수 (검색창 바로 아래, 작게) */
+.home-quota { margin: 0.55rem auto 0; max-width: 100%; text-align: center; font-size: 0.8rem; color: var(--text-faint); letter-spacing: 0.01em; }

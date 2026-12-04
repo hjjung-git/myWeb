@@ -2,46 +2,93 @@ package com.example.my_server.ai;
 
 import org.springframework.stereotype.Component;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
- * 하루 질문 수 제한(서버 메모리, 자정(서울)에 초기화) — 요금이 사용량만큼 나가므로 둔다.
- * 전체 한도는 관리자 포함 모두에게, IP 한도는 관리자가 아닐 때만 적용한다.
+ * 방문자 AI 질문의 하루 한도(서버 메모리, 자정(서울)에 초기화) — 요금이 사용량만큼 나가므로 둔다.
+ *  - 전체 한도: 방문자 모두 합쳐 하루 N번(기본 15)
+ *  - 1인 한도: 같은 IP에서 하루 M번(기본 3)
+ * 관리자는 한도에서 빠지고 세지도 않는다(시험하느라 방문자 몫을 쓰지 않게).
+ * 답을 만들지 못한 질문은 release()로 되돌려 한도를 깎지 않는다.
  */
 @Component
 public class ChatLimiter
 {
     private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
+    /** 남은 횟수: 전체(오늘), 이 방문자(오늘) */
+    public record Remaining(int total, int mine, int limitTotal, int limitPerVisitor) {}
+
     private final AiSettings settings;
-    private LocalDate day = LocalDate.now(SEOUL);
-    private final AtomicInteger total = new AtomicInteger();
-    private final ConcurrentHashMap<String, AtomicInteger> perIp = new ConcurrentHashMap<>();
+    private final Clock clock;
+    private LocalDate day;
+    private int total;
+    private final Map<String, Integer> perIp = new HashMap<>();
 
     public ChatLimiter(AiSettings settings)
     {
-        this.settings = settings;
+        this(settings, Clock.system(SEOUL));
     }
 
-    /** 한도 안이면 하나 세고 null, 넘으면 이유. */
+    ChatLimiter(AiSettings settings, Clock clock)
+    {
+        this.settings = settings;
+        this.clock = clock;
+        this.day = LocalDate.now(clock);
+    }
+
+    /** 한도 안이면 하나 세고 null, 넘으면 이유. 관리자는 세지 않고 항상 통과. */
     public synchronized String tryAcquire(String ip, boolean admin)
     {
-        LocalDate today = LocalDate.now(SEOUL);
-        if (!today.equals(day)) {
-            day = today;
-            total.set(0);
-            perIp.clear();
-        }
-        if (total.get() >= settings.dailyLimitTotal()) return "오늘 질문 한도(" + settings.dailyLimitTotal() + "회)를 모두 썼습니다.";
-        AtomicInteger mine = perIp.computeIfAbsent(ip, k -> new AtomicInteger());
-        if (!admin && mine.get() >= settings.dailyLimitPerIp()) return "오늘은 질문을 " + settings.dailyLimitPerIp() + "번까지 할 수 있습니다.";
-        total.incrementAndGet();
-        mine.incrementAndGet();
+        if (admin) return null;
+        rollOver();
+        if (total >= settings.dailyLimitTotal())
+            return "오늘 방문자 질문 " + settings.dailyLimitTotal() + "회를 모두 썼습니다. 내일(자정) 다시 열립니다.";
+        int mine = perIp.getOrDefault(ip, 0);
+        if (mine >= settings.dailyLimitPerIp())
+            return "질문은 하루 " + settings.dailyLimitPerIp() + "번까지 할 수 있습니다. 내일 다시 이용해 주세요.";
+        total++;
+        perIp.put(ip, mine + 1);
         return null;
     }
 
-    public synchronized int usedToday() { return LocalDate.now(SEOUL).equals(day) ? total.get() : 0; }
+    /** 답을 만들지 못했을 때 센 것을 되돌린다(같은 날일 때만). */
+    public synchronized void release(String ip, boolean admin)
+    {
+        if (admin || !LocalDate.now(clock).equals(day)) return;
+        Integer mine = perIp.get(ip);
+        if (mine == null || mine == 0) return;
+        if (mine == 1) perIp.remove(ip); else perIp.put(ip, mine - 1);
+        total = Math.max(0, total - 1);
+    }
+
+    public synchronized Remaining remaining(String ip)
+    {
+        rollOver();
+        int limitTotal = settings.dailyLimitTotal();
+        int limitPer = settings.dailyLimitPerIp();
+        int leftTotal = Math.max(0, limitTotal - total);
+        int leftMine = Math.min(leftTotal, Math.max(0, limitPer - perIp.getOrDefault(ip, 0)));
+        return new Remaining(leftTotal, leftMine, limitTotal, limitPer);
+    }
+
+    public synchronized int usedToday()
+    {
+        rollOver();
+        return total;
+    }
+
+    private void rollOver()
+    {
+        LocalDate today = LocalDate.now(clock);
+        if (!today.equals(day)) {
+            day = today;
+            total = 0;
+            perIp.clear();
+        }
+    }
 }

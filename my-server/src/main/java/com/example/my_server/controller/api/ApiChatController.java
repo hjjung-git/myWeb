@@ -24,7 +24,8 @@ import java.util.Map;
  * Archive 홈의 AI 질문(Hybrid RAG).
  *  GET  /api/chat/status : 지금 이 사용자가 쓸 수 있는지(설정·공개 범위)
  *  POST /api/chat        : {question, history:[{question, answer}]} → {answer, sources[], …}
- * 기본은 관리자만(CHAT_PUBLIC=false). 공개로 바꾸면 IP·전체 하루 한도가 걸린다.
+ * 기본은 관리자만(CHAT_PUBLIC=false). 공개로 바꾸면 방문자에게 하루 한도(전체 15 · 1인 3)가 걸린다.
+ * 남은 횟수는 status와 답변에 함께 내려 준다(관리자는 한도 없음).
  */
 @RestController
 @RequestMapping("/api/chat")
@@ -51,14 +52,16 @@ public class ApiChatController
     }
 
     @GetMapping("/status")
-    public Map<String, Object> status(Authentication auth)
+    public Map<String, Object> status(Authentication auth, HttpServletRequest http)
     {
         Map<String, Object> out = new LinkedHashMap<>();
-        String reason = unavailableReason(isAdmin(auth));
+        boolean admin = isAdmin(auth);
+        String reason = unavailableReason(admin);
         out.put("available", reason == null);
         if (reason != null) out.put("reason", reason);
         out.put("public", settings.chatPublic());
-        if (isAdmin(auth)) {
+        putQuota(out, admin, clientIp(http));
+        if (admin) {
             out.put("model", settings.chatModel());
             out.put("embedding", settings.embeddingEnabled() ? settings.embeddingModel() : null);
             out.put("usedToday", limiter.usedToday());
@@ -78,14 +81,21 @@ public class ApiChatController
         if (question.isEmpty()) return error(HttpStatus.BAD_REQUEST, "질문을 입력해 주세요.");
         if (question.length() > MAX_QUESTION) return error(HttpStatus.BAD_REQUEST, "질문은 " + MAX_QUESTION + "자까지 쓸 수 있습니다.");
 
-        String limited = limiter.tryAcquire(clientIp(http), admin);
-        if (limited != null) return error(HttpStatus.TOO_MANY_REQUESTS, limited);
+        String ip = clientIp(http);
+        String limited = limiter.tryAcquire(ip, admin);
+        if (limited != null) {
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("message", limited);
+            putQuota(body, admin, ip);
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(body);
+        }
 
         try {
             RagService.Answer a = rag.ask(question, history(request.history()));
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("answer", a.answer());
             out.put("sources", a.sources());
+            putQuota(out, admin, ip);
             if (admin) {
                 out.put("model", a.model());
                 out.put("inputTokens", a.inputTokens());
@@ -93,9 +103,22 @@ public class ApiChatController
             }
             return ResponseEntity.ok(out);
         } catch (AiException | GraphException e) {
+            limiter.release(ip, admin);   // 답을 못 만들었으면 한도를 깎지 않는다
             log.warn("AI 질문 실패: {}", e.getMessage());
             return error(HttpStatus.BAD_GATEWAY, admin ? e.getMessage() : "지금은 답변을 만들 수 없습니다. 잠시 후 다시 시도해 주세요.");
         }
+    }
+
+    /** 남은 질문 수: quota = {unlimited:true} (관리자) 또는 {total, mine, limitTotal, limitPerVisitor} */
+    private void putQuota(Map<String, Object> out, boolean admin, String ip)
+    {
+        if (admin) {
+            out.put("quota", Map.of("unlimited", true));
+            return;
+        }
+        ChatLimiter.Remaining r = limiter.remaining(ip);
+        out.put("quota", Map.of("total", r.total(), "mine", r.mine(),
+                "limitTotal", r.limitTotal(), "limitPerVisitor", r.limitPerVisitor()));
     }
 
     private String unavailableReason(boolean admin)

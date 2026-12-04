@@ -40,6 +40,12 @@ export function useArchiveChat(isAdmin) {
     }
   }, [isAdmin])
 
+  // 남은 질문 수만 다시 받아 온다(질문을 하고 난 뒤 — 실패해도 서버가 되돌렸을 수 있으므로)
+  const refreshQuota = () =>
+    apiGet('/api/chat/status')
+      .then((s) => setStatus((prev) => ({ ...prev, quota: s.quota })))
+      .catch(() => {})
+
   // 바뀔 때마다 저장(저장이 안 되는 환경이면 화면에서만 유지)
   useEffect(() => {
     try {
@@ -66,9 +72,13 @@ export function useArchiveChat(isAdmin) {
       setStore((s) => ({ ...s, session: { ...s.session, turns: [...s.session.turns, { question: q, askedAt: new Date().toISOString() }] } }))
       setAsking(true)
       try {
-        updateLast(await apiMutate('/api/chat', 'POST', { question: q, history }))
+        const res = await apiMutate('/api/chat', 'POST', { question: q, history })
+        const { quota, ...answer } = res
+        updateLast(answer)
+        if (quota) setStatus((prev) => ({ ...prev, quota }))
       } catch (err) {
         updateLast({ error: err.message })
+        refreshQuota()
       } finally {
         setAsking(false)
       }
@@ -104,5 +114,9 @@ export function useArchiveChat(isAdmin) {
 
   const remove = useCallback((id) => setStore((s) => ({ ...s, past: s.past.filter((p) => p.id !== id) })), [])
 
-  return { status, turns: store.session.turns, past: store.past, asking, ask, reset, open, remove }
+  // 방문자 남은 질문 수: { total, mine, limitTotal, limitPerVisitor } 또는 관리자 { unlimited: true }
+  const quota = status?.quota ?? null
+  const outOfQuota = Boolean(quota && !quota.unlimited && quota.mine <= 0)
+
+  return { status, quota, outOfQuota, turns: store.session.turns, past: store.past, asking, ask, reset, open, remove }
 }

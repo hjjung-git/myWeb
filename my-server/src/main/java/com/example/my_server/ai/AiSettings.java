@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
  *   VOYAGE_API_KEY      임베딩(Voyage). 없으면 임베딩을 건너뛴다(그래프 동기화는 그대로).
  *   ANTHROPIC_API_KEY   답변(Claude). 없으면 챗봇을 끈다.
  *   CHAT_PUBLIC         true면 방문자도 사용(기본 false = 관리자만)
+ *   CHAT_DAILY_LIMIT_TOTAL / CHAT_DAILY_LIMIT_PER_IP  방문자 하루 한도(기본 전체 15 · 1인 3, 관리자는 제외)
  */
 @Component
 public class AiSettings
@@ -19,8 +20,8 @@ public class AiSettings
     @Value("${myweb.ai.chat-model:claude-haiku-5-5}") private String chatModel;
     @Value("${myweb.ai.chat-max-tokens:1024}") private int chatMaxTokens;
     @Value("${myweb.ai.chat-public:false}") private boolean chatPublic;
-    @Value("${myweb.ai.chat-daily-limit-per-ip:10}") private int dailyLimitPerIp;
-    @Value("${myweb.ai.chat-daily-limit-total:200}") private int dailyLimitTotal;
+    @Value("${myweb.ai.chat-daily-limit-per-ip:3}") private int dailyLimitPerIp;
+    @Value("${myweb.ai.chat-daily-limit-total:15}") private int dailyLimitTotal;
 
     public boolean embeddingEnabled() { return !voyageApiKey.isBlank(); }
     public boolean chatConfigured() { return !anthropicApiKey.isBlank(); }
