@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { Routes, Route, Link, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import { AuthProvider } from './lib/AuthContext.jsx'
 import { ThemeProvider } from './lib/ThemeContext.jsx'
 import { ActiveSectionProvider } from './lib/ActiveSectionContext.jsx'
@@ -26,6 +26,8 @@ import ArchiveLayout from './pages/ArchiveLayout.jsx'
 import ArchiveHome from './pages/ArchiveHome.jsx'
 import ArchiveDetail from './pages/ArchiveDetail.jsx'
 import ArchiveForm from './pages/ArchiveForm.jsx'
+import NotesCategory from './pages/NotesCategory.jsx'
+import CodebaseTopic from './pages/CodebaseTopic.jsx'
 import CodebaseDetail from './pages/CodebaseDetail.jsx'
 import CodebaseForm from './pages/CodebaseForm.jsx'
 import NotFound from './pages/NotFound.jsx'
@@ -77,13 +79,13 @@ function App() {
     const area = [
       [/^\/about/, 'About'], [/^\/skills/, 'Skills'], [/^\/portfolio/, 'Projects'],
       [/^\/educations/, '교육'], [/^\/certifications/, '어학·자격증'],
-      [/^\/(archive|codebase)/, 'Archive'],
+      [/^\/(archive|codebase|notes)/, 'Archive'],
     ].find(([re]) => re.test(p))?.[1]
     document.title = area ? `${area} · 정현진` : '정현진 — 포트폴리오 · Archive'
   }, [location.pathname])
 
   // Codebase는 Archive 안(오른쪽 사이드바)으로 들어갔으므로 헤더 로고는 둘 다 Archive 홈으로 간다.
-  const areaName = location.pathname.startsWith('/archive') || location.pathname.startsWith('/codebase') ? 'archive' : null
+  const areaName = /^\/(archive|codebase|notes)/.test(location.pathname) ? 'archive' : null
   // Codebase 작성·수정 화면만 넓은 폭(홈과 같은 1240px)을 쓴다.
   const wideMain = location.pathname === '/' || /^\/codebase\/(new|\d+\/edit)$/.test(location.pathname)
 
@@ -130,11 +132,12 @@ function App() {
                   <Route path="/archive" element={<ArchiveHome />} />
                   <Route path="/archive/:id" element={<ArchiveDetail />} />
                   <Route path="/codebase/:id" element={<CodebaseDetail />} />
+                  <Route path="/notes" element={<NotesCategory />} />
+                  <Route path="/codebase" element={<CodebaseTopic />} />
                 </Route>
                 <Route path="/archive/new" element={<ArchiveForm />} />
                 <Route path="/archive/:id/edit" element={<ArchiveForm />} />
                 {/* Codebase 따로의 메인 화면은 없다 — 검색·둘러보기는 모두 Archive 홈에서(옛 링크는 홈으로) */}
-                <Route path="/codebase" element={<Navigate to="/archive" replace />} />
                 <Route path="/codebase/new" element={<CodebaseForm />} />
                 <Route path="/codebase/:id/edit" element={<CodebaseForm />} />
                 <Route path="*" element={<NotFound />} />

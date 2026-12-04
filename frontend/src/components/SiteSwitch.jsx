@@ -4,7 +4,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 // Codebase는 Archive 안(오른쪽 사이드바)으로 들어갔으므로 /codebase 에서도 Archive가 켜진다.
 function SiteSwitch() {
   const { pathname } = useLocation()
-  const area = pathname.startsWith('/archive') || pathname.startsWith('/codebase') ? 'archive' : 'portfolio'
+  const area = /^\/(archive|codebase|notes)/.test(pathname) ? 'archive' : 'portfolio'
 
   return (
     <nav className="site-switch" aria-label="사이트 영역">

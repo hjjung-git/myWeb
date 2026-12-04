@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom'
 // Archive 화면은 왼쪽 카테고리 트리 레이아웃이라 여기서는 숨긴다.
 function SiteFooter() {
   const { pathname } = useLocation()
-  if (pathname.startsWith('/archive')) return null
+  if (/^\/(archive|notes)/.test(pathname)) return null
 
   return (
     <footer className="site-footer">

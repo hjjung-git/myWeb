@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
-import { NavLink, matchPath, useLocation } from 'react-router-dom'
-import { groupByCategory, languagesOf } from '../lib/codebase.js'
+import { Link, NavLink, matchPath, useLocation } from 'react-router-dom'
+import { groupByCategory, languagesOf, topicLink } from '../lib/codebase.js'
 import { languageColor } from '../lib/github.js'
 import { keyOf, useOpenKeys } from '../lib/useOpenKeys.js'
 import SideDrawer from './SideDrawer.jsx'
@@ -20,7 +20,7 @@ function CodebaseSidebar({ snippets, error }) {
   }, [revealCategory, reveal])
 
   return (
-    <SideDrawer side="right" id="codebase-drawer" title="Codebase" openLabel="Codebase 목록 열기">
+    <SideDrawer side="right" id="codebase-drawer" title="Codebase" titleTo={topicLink()} openLabel="Codebase 목록 열기">
       <nav className="archive-tree" aria-label="Codebase 주제">
         {error && <p className="status status-error">코드 목록을 불러오지 못했습니다.</p>}
         {!error && snippets === null && <p className="status">불러오는 중...</p>}
@@ -36,6 +36,10 @@ function CodebaseSidebar({ snippets, error }) {
                 <span className="tree-arrow" aria-hidden="true">{isOpen ? '▲' : '▼'}</span>
               </button>
               {isOpen && (
+                <>
+                <Link to={topicLink(category)} className="tree-all">
+                  {category} 모아 보기 <em>{items.length}</em>
+                </Link>
                 <ul className="tree-posts">
                   {items.map((s) => (
                     <li key={s.id}>
@@ -50,6 +54,7 @@ function CodebaseSidebar({ snippets, error }) {
                     </li>
                   ))}
                 </ul>
+                </>
               )}
             </div>
           )

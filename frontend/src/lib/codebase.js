@@ -7,7 +7,13 @@ export const COMMON_LANGUAGES = [
 
 // 글을 묶는 '주제' — 목록·사이드바 소제목 순서이기도 하다(2026-11 '재사용 알고리즘/효율적인 코드/짧은 표현'에서 바꿈).
 // 목록에 없는 주제도 직접 적을 수 있고 뒤에(가나다순) 붙는다. DB 칸 이름은 그대로 category.
-export const CODE_CATEGORIES = ['그래프·탐색', '배열·구간', '해시·컬렉션', '성능·메모리', '비동기·이벤트', '언어 문법', 'SQL 쿼리']
+export const CODE_CATEGORIES = [
+  '그래프·탐색', '배열·구간', '해시·컬렉션', '성능·메모리', '비동기·이벤트', '언어 문법', 'SQL 쿼리',
+  '문자열·파싱', '동적 계획법', 'DB 운영', // 2026-12 추가
+]
+
+// 주제 홈 주소 — topicLink('SQL 쿼리') → /codebase?topic=SQL%20쿼리, topicLink() → /codebase(전체)
+export const topicLink = (topic) => (topic ? `/codebase?topic=${encodeURIComponent(topic)}` : '/codebase')
 export const NO_CATEGORY = '기타'
 
 // 한 글이 가진 언어들 (한 글에 여러 언어의 코드가 들어갈 수 있다)

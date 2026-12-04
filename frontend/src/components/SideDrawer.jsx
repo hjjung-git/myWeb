@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 // Archive 양쪽 사이드바의 공통 틀 — 왼쪽은 Notes, 오른쪽은 Codebase.
 // 자리가 넉넉하면 화면 양옆 칸에 그대로 보이고, 자리가 모자라면(CSS가 정함: 창 폭, 용어 메모가 있는 글)
@@ -7,7 +7,7 @@ import { useLocation } from 'react-router-dom'
 //  · 올려서 연 것은 마우스가 벗어나면 닫히고, 눌러서 연 것(펼친 목록 안을 누른 것 포함)은 바깥을 누르거나 Esc·화면 이동 때 닫힌다.
 const ARROW = { left: 'M9 5l7 7-7 7', right: 'M15 5l-7 7 7 7' }
 
-function SideDrawer({ side, id, title, openLabel, children }) {
+function SideDrawer({ side, id, title, titleTo, openLabel, children }) {
   const location = useLocation()
   const [open, setOpen] = useState(false)
   const [pinned, setPinned] = useState(false) // 눌러서 연 상태 — 마우스가 벗어나도 유지
@@ -57,7 +57,7 @@ function SideDrawer({ side, id, title, openLabel, children }) {
         onMouseLeave={() => !pinned && setOpen(false)}
         onClick={() => setPinned(true)}
       >
-        <p className="sidebar-title">{title}</p>
+        <p className="sidebar-title">{titleTo ? <Link to={titleTo} title={`${title} 전체 보기`}>{title}</Link> : title}</p>
         {children}
       </aside>
     </>

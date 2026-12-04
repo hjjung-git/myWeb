@@ -16,7 +16,7 @@ function TabNav() {
   const [bar, setBar] = useState(null)
 
   // 섹션 탭은 Portfolio 영역에서만 — Archive·Codebase에서는 숨긴다
-  const isArchive = /^\/(archive|codebase)/.test(location.pathname)
+  const isArchive = /^\/(archive|codebase|notes)/.test(location.pathname)
   const effectiveActive = activeSectionFor(location.pathname, activeId)
 
   useLayoutEffect(() => {

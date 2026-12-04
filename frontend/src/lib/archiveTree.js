@@ -67,13 +67,28 @@ export function countPosts(node) {
   return node.posts.length + node.children.reduce((sum, child) => sum + countPosts(child), 0)
 }
 
-// categoryLink('AI'), categoryLink('AI', '개념'), categoryLink('CS', '운영체제', '프로세스')
+// 분류 홈 주소 — categoryLink('AI') → /notes?category=AI, categoryLink() → /notes(전체)
 export function categoryLink(...names) {
   const params = new URLSearchParams()
   // 중간 단계가 비면 거기서 끊는다 (하위 단계가 상위 자리로 밀려 올라가지 않게).
   for (let i = 0; i < LEVEL_PARAMS.length && names[i]; i++) params.set(LEVEL_PARAMS[i], names[i])
   const qs = params.toString()
-  return qs ? `/archive?${qs}` : '/archive'
+  return qs ? `/notes?${qs}` : '/notes'
+}
+
+// 트리에서 경로(이름 배열)에 해당하는 노드 — 없으면 null. 빈 경로는 가상의 뿌리(대분류들을 자식으로).
+export function findNode(tree, path) {
+  let node = { name: 'Notes', path: [], posts: [], children: tree }
+  for (const name of path) {
+    node = node.children.find((c) => c.name === name)
+    if (!node) return null
+  }
+  return node
+}
+
+// 이 노드 아래 모든 글 — 사이드바에 보이는 순서(바로 아래 글 → 하위 분류 순)
+export function postsUnder(node) {
+  return [...node.posts, ...node.children.flatMap(postsUnder)]
 }
 
 // 현재 URL의 ?category=&sub=&minor= 를 경로 배열로 (빈 단계에서 끊는다)

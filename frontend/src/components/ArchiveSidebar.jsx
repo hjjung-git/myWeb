@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
-import { NavLink, matchPath, useLocation } from 'react-router-dom'
+import { Link, NavLink, matchPath, useLocation } from 'react-router-dom'
+import { categoryLink, countPosts } from '../lib/archiveTree.js'
 import { keyOf, useOpenKeys } from '../lib/useOpenKeys.js'
 import SideDrawer from './SideDrawer.jsx'
 
@@ -18,6 +19,7 @@ function PostLinks({ posts }) {
 
 // 대분류·중분류·소분류가 각각 따로 접고 펼쳐진다.
 // 분류 이름을 누르면 화면은 그대로 두고 아래 항목만 열고 닫는다 — 글을 눌러야 글이 열린다.
+// 펼친 맨 위의 'OO 모아 보기'는 그 분류 홈(/notes?category=…)으로 간다.
 function TreeNode({ node, depth, openKeys, onToggle }) {
   const key = keyOf(node.path)
   const isOpen = openKeys.has(key)
@@ -32,6 +34,9 @@ function TreeNode({ node, depth, openKeys, onToggle }) {
       </button>
       {isOpen && (
         <>
+          <Link to={categoryLink(...node.path)} className="tree-all">
+            {node.name} 모아 보기 <em>{countPosts(node)}</em>
+          </Link>
           <PostLinks posts={node.posts} />
           {node.children.map((child) => (
             <TreeNode key={child.name} node={child} depth={depth + 1} openKeys={openKeys} onToggle={onToggle} />
@@ -70,7 +75,7 @@ function ArchiveSidebar({ tree, loading, error }) {
   }, [revealKey, reveal])
 
   return (
-    <SideDrawer side="left" id="archive-drawer" title="Notes" openLabel="Notes 카테고리 열기">
+    <SideDrawer side="left" id="archive-drawer" title="Notes" titleTo={categoryLink()} openLabel="Notes 카테고리 열기">
       <nav className="archive-tree" aria-label="Notes 카테고리">
         {error && <p className="status status-error">분류를 불러오지 못했습니다.</p>}
         {!error && loading && <p className="status">불러오는 중...</p>}

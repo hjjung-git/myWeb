@@ -32,7 +32,7 @@ function FloatingNav() {
     }
   }, [open])
 
-  if (/^\/(archive|codebase)/.test(pathname)) return null
+  if (/^\/(archive|codebase|notes)/.test(pathname)) return null
 
   const active = activeSectionFor(pathname, activeId)
 

@@ -1,3 +1,4 @@
+import { categoryLink } from '../lib/archiveTree.js'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import BackButton from '../components/BackButton.jsx'
@@ -54,7 +55,7 @@ function ArchiveDetail() {
   const index = ordered.findIndex((p) => p.id === post.id)
   const prev = index > 0 ? ordered[index - 1] : null
   const next = index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : null
-  // 분류 경로는 글이 어디에 있는지 알려주는 글자일 뿐, 누르면 이동하는 링크가 아니다(분류별 목록 화면은 없다).
+  // 분류 경로 — 각 단계를 누르면 그 분류 홈(/notes?category=…)으로 간다.
   const crumbs = [post.category, post.category && post.subcategory, post.category && post.subcategory && post.minorCategory].filter(Boolean)
 
   return (
@@ -62,9 +63,9 @@ function ArchiveDetail() {
       <BackButton to="/archive" label="Archive 홈으로 돌아가기" />
       <p className="archive-breadcrumb">
         <Link to="/archive" state={{ restoreScroll: true }}>Archive</Link>
-        {' › '}Notes
+        {' › '}<Link to={categoryLink()}>Notes</Link>
         {crumbs.map((name, i) => (
-          <span key={i}>{' › '}{name}</span>
+          <span key={i}>{' › '}<Link to={categoryLink(...crumbs.slice(0, i + 1))}>{name}</Link></span>
         ))}
       </p>
 

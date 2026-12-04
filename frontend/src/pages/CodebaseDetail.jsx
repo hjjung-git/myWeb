@@ -1,3 +1,4 @@
+import { topicLink } from '../lib/codebase.js'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { apiGet, apiMutate } from '../lib/api.js'
@@ -53,7 +54,8 @@ function CodebaseDetail() {
       <BackButton to="/archive" label="Archive 홈으로 돌아가기" />
       <p className="archive-breadcrumb">
         <Link to="/archive" state={{ restoreScroll: true }}>Archive</Link>
-        {' › '}Codebase{snippet.category && <span>{' › '}{snippet.category}</span>}
+        {' › '}<Link to={topicLink()}>Codebase</Link>
+        {snippet.category && <span>{' › '}<Link to={topicLink(snippet.category)}>{snippet.category}</Link></span>}
       </p>
       {isAdmin && (
         <div className="detail-toolbar">
