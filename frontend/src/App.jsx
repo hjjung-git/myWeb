@@ -4,6 +4,7 @@ import { AuthProvider } from './lib/AuthContext.jsx'
 import { ThemeProvider } from './lib/ThemeContext.jsx'
 import { ActiveSectionProvider } from './lib/ActiveSectionContext.jsx'
 import SettingsMenu from './components/SettingsMenu.jsx'
+import PatchNotesButton from './components/PatchNotesButton.jsx'
 import FloatingNav from './components/FloatingNav.jsx'
 import TabNav from './components/TabNav.jsx'
 import SiteSwitch from './components/SiteSwitch.jsx'
@@ -33,6 +34,7 @@ import CodebaseTopic from './pages/CodebaseTopic.jsx'
 import CodebaseDetail from './pages/CodebaseDetail.jsx'
 import CodebaseForm from './pages/CodebaseForm.jsx'
 import NotFound from './pages/NotFound.jsx'
+import PatchNotes from './pages/PatchNotes.jsx'
 import './App.css'
 
 // 주소의 깊이 — "/"=0, "/archive"·"/portfolio"=1, "/portfolio/3"·"/archive/new"=2 …
@@ -108,6 +110,7 @@ function App() {
               </div>
               <TabNav />
               <div className="header-actions">
+                <PatchNotesButton />
                 <SettingsMenu />
               </div>
             </header>
@@ -144,6 +147,7 @@ function App() {
                 {/* Codebase 따로의 메인 화면은 없다 — 검색·둘러보기는 모두 Archive 홈에서(옛 링크는 홈으로) */}
                 <Route path="/codebase/new" element={<CodebaseForm />} />
                 <Route path="/codebase/:id/edit" element={<CodebaseForm />} />
+                <Route path="/patch-notes" element={<PatchNotes />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </main>
