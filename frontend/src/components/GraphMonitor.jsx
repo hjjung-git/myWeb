@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { apiGet, apiMutate } from '../lib/api.js'
-import { forceLayout } from '../lib/forceLayout.js'
+import { graphLayout } from '../lib/graphLayout.js'
 
 // 지식 그래프(Neo4j)와 검색 조각(벡터)을 읽기 전용으로 살펴보는 전체 화면 창 — 수정 기능은 없다.
 // 누구나 Archive 홈의 '지식 그래프 보기'로 열 수 있다(탭: 그래프 | 조각·임베딩).
@@ -15,6 +15,15 @@ export const LABELS = {
   Category: { name: '분류', color: '#7a8a83' },
   Purpose: { name: '주제', color: '#b0476b' },
 }
+// 화면에 쓰는 짧은 이름 — "myWeb — 직접 운영하는 …" 같은 긴 프로젝트 이름은 앞부분만
+const shortName = (n) => (n.label === 'Project' ? n.name.split(/ [—-] /)[0] : n.name)
+// 평소(아무것도 고르지 않았을 때) 이름을 보여 줄 노드 — 프로젝트, 많이 이어진 기술, 큰 분류, 주제
+const alwaysLabeled = (n, deg) =>
+  n.label === 'Project' ||
+  n.label === 'Purpose' ||
+  (n.label === 'Skill' && deg >= 3) ||
+  (n.label === 'Category' && (n.path ?? '').split(' › ').length <= 2)
+
 const docUrl = (node) =>
   node.label === 'Note' ? `/archive/${node.ref}` : node.label === 'Code' ? `/codebase/${node.ref}` : null
 
@@ -72,11 +81,26 @@ function GraphMonitor({ initialTab = 'graph', admin = false, onClose }) {
   )
 }
 
+// '연결 없음' 보기용 배치 — 종류(글·코드·기술 …)별로 줄을 바꿔 격자로 늘어놓는다
+function gridLayout(nodes, cols = 5, dx = 230, dy = 70, gap = 40) {
+  const pos = new Map()
+  let y = 0
+  Object.keys(LABELS).forEach((label) => {
+    const group = nodes.filter((n) => n.label === label)
+    group.forEach((n, i) => pos.set(n.id, { x: (i % cols) * dx, y: y + Math.floor(i / cols) * dy }))
+    if (group.length) y += Math.ceil(group.length / cols) * dy + gap
+  })
+  nodes.filter((n) => !pos.has(n.id)).forEach((n, i) => pos.set(n.id, { x: (i % cols) * dx, y: y + Math.floor(i / cols) * dy }))
+  return pos
+}
+
 // ---- 그래프: 힘 기반 배치, 끌어서 이동·휠로 확대, 노드를 누르면 연결 강조 + 정보 ----
 function GraphView({ data }) {
   const [hidden, setHidden] = useState(() => new Set())
+  const [isoMode, setIsoMode] = useState(false) // true면 '연결 없음' 노드만 따로 모아 본다
   const [selected, setSelected] = useState(null)
   const [hover, setHover] = useState(null)
+  const [query, setQuery] = useState('')
   const [view, setView] = useState(null) // {x, y, w, h}
   const drag = useRef(null)
   const svgRef = useRef(null)
@@ -91,10 +115,22 @@ function GraphView({ data }) {
     return () => ro.disconnect()
   }, [])
 
-  const nodes = useMemo(() => data.nodes.filter((n) => !hidden.has(n.label)), [data, hidden])
+  // 관계가 하나도 없는 노드 — 기본 화면에서는 빼서(가장자리에 흩어져 그래프를 가리므로) '연결 없음' 필터로 따로 모아 본다
+  const isolated = useMemo(() => {
+    const linked = new Set()
+    data.links.forEach((l) => {
+      linked.add(l.source)
+      linked.add(l.target)
+    })
+    return new Set(data.nodes.filter((n) => !linked.has(n.id)).map((n) => n.id))
+  }, [data])
+  const nodes = useMemo(
+    () => data.nodes.filter((n) => !hidden.has(n.label) && isolated.has(n.id) === isoMode),
+    [data, hidden, isolated, isoMode],
+  )
   const ids = useMemo(() => new Set(nodes.map((n) => n.id)), [nodes])
   const links = useMemo(() => data.links.filter((l) => ids.has(l.source) && ids.has(l.target)), [data, ids])
-  const pos = useMemo(() => forceLayout(nodes, links), [nodes, links])
+  const pos = useMemo(() => (isoMode ? gridLayout(nodes) : graphLayout(nodes, links)), [nodes, links, isoMode])
   const byId = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes])
   const degree = useMemo(() => {
     const d = new Map()
@@ -195,7 +231,44 @@ function GraphView({ data }) {
             {name} <em>{counts[label] ?? 0}</em>
           </button>
         ))}
-        <span className="gm-legend-meta">관계 {links.length} · 끌어서 이동, 휠로 확대, 노드를 눌러 연결 보기</span>
+        <button
+          type="button"
+          className={`gm-legend-item gm-legend-iso${isoMode ? ' is-active' : ''}`}
+          onClick={() => {
+            setIsoMode((v) => !v)
+            setSelected(null)
+          }}
+          title={isoMode ? '연결된 그래프로 돌아가기' : '관계가 하나도 없는 노드만 모아 보기'}
+        >
+          <i />
+          연결 없음 <em>{isolated.size}</em>
+        </button>
+        <form
+          className="gm-find"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const q = query.trim().toLowerCase()
+            const hit = q && nodes.find((n) => n.name.toLowerCase().includes(q))
+            if (!hit) return
+            const p = pos.get(hit.id)
+            const w = Math.min(fit.w, 700)
+            const h = (w * fit.h) / fit.w
+            setSelected(hit.id)
+            setView({ x: p.x - w / 2, y: p.y - h / 2, w, h })
+          }}
+        >
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="노드 찾기" aria-label="노드 찾기" list="gm-names" />
+          <datalist id="gm-names">
+            {nodes.map((n) => (
+              <option key={n.id} value={n.name} />
+            ))}
+          </datalist>
+        </form>
+        <span className="gm-legend-meta">
+          {isoMode
+            ? '관계가 하나도 없는 노드 — 글의 관련 기술이나 프로젝트 기술 스택에 넣으면 이어진다'
+            : `관계 ${links.length} · 끌어서 이동, 휠로 확대, 노드를 눌러 연결 보기`}
+        </span>
         <button type="button" className="gm-legend-item" onClick={() => setView(fit)}>
           전체 보기
         </button>
@@ -234,7 +307,7 @@ function GraphView({ data }) {
             const p = pos.get(n.id)
             const r = (5 + Math.min(10, Math.sqrt(degree.get(n.id) ?? 0) * 2)) * unit
             const dim = neighbors && !neighbors.has(n.id)
-            const showLabel = (neighbors ? neighbors.has(n.id) : ['Skill', 'Project', 'Category', 'Purpose'].includes(n.label) && (degree.get(n.id) ?? 0) >= 2)
+            const showLabel = isoMode || (neighbors ? neighbors.has(n.id) : alwaysLabeled(n, degree.get(n.id) ?? 0))
             return (
               <g
                 key={n.id}
@@ -247,8 +320,13 @@ function GraphView({ data }) {
               >
                 <circle r={r} fill={LABELS[n.label]?.color ?? '#888'} strokeWidth={1.5 * unit} />
                 {showLabel && (
-                  <text y={-r - 4 * unit} fontSize={12 * unit} textAnchor="middle">
-                    {n.name}
+                  <text
+                    y={-r - 4 * unit}
+                    fontSize={(n.label === 'Project' || n.label === 'Category' ? 13 : 11.5) * unit}
+                    fontWeight={n.label === 'Project' || selected === n.id ? 700 : 500}
+                    textAnchor="middle"
+                  >
+                    {shortName(n)}
                   </text>
                 )}
               </g>

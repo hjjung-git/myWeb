@@ -3907,6 +3907,34 @@ html:not([data-reduce-motion]) .sb-fill { animation: sb-grow 0.9s cubic-bezier(0
   opacity: 0.4;
   text-decoration: line-through;
 }
+/* '연결 없음' 필터 — 속이 빈 점, 켜지면 강조 */
+.gm-legend-iso {
+  margin-left: 0.4rem;
+  border-style: dashed;
+}
+.gm-legend-iso i {
+  border: 1.5px dashed var(--text-faint);
+}
+.gm-legend-iso.is-active {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+/* 노드 찾기 */
+.gm-find input {
+  width: 9rem;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.gm-find input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
 .gm-legend-meta {
   margin-left: auto;
   color: var(--text-faint);

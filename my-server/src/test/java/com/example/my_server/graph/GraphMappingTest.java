@@ -20,6 +20,11 @@ class GraphMappingTest
     {
         assertEquals("rdf/owl", GraphMapping.skillKey("RDF/OWL (학습중)"));
         assertEquals("spring boot", GraphMapping.skillKey("  Spring   Boot "));
+        assertEquals("java", GraphMapping.skillKey("Java 21"));
+        assertEquals("python", GraphMapping.skillKey("Python 3.11"));
+        assertEquals("c/c++", GraphMapping.skillKey("C++"));
+        assertEquals("c/c++", GraphMapping.skillKey("C/C++"));
+        assertEquals("aws rds mysql", GraphMapping.skillKey("AWS RDS MySQL"));
         assertNull(GraphMapping.skillKey("  "));
         assertNull(GraphMapping.skillKey(null));
     }

@@ -18,9 +18,18 @@ final class GraphMapping
     static String skillKey(String name)
     {
         if (name == null) return null;
-        String key = name.replaceAll("\\([^)]*\\)", " ").trim().replaceAll("\\s+", " ").toLowerCase();
-        return key.isEmpty() ? null : key;
+        String key = name.replaceAll("\\([^)]*\\)", " ").trim().replaceAll("\\s+", " ").toLowerCase()
+                .replaceAll(" \\d+(\\.\\d+)*$", ""); // 끝의 버전 번호는 뗀다: "Java 21" → "java"
+        if (key.isEmpty()) return null;
+        return SKILL_ALIASES.getOrDefault(key, key);
     }
+
+    // 같은 기술의 다른 이름 → 기술 목록(숙련도)에 쓰는 이름의 키. 코드 언어 칸은 "C++", 기술 목록은 "C/C++"처럼 갈라지는 것을 하나로 모은다.
+    static final Map<String, String> SKILL_ALIASES = Map.of(
+            "c++", "c/c++",
+            "c", "c/c++",
+            "js", "javascript",
+            "ts", "typescript");
 
     /** "Java, Spring Boot,  ,MySQL" → [{key:"java", name:"Java"}, ...] (키가 같은 것은 처음 것만) */
     static List<Map<String, Object>> skills(String csv)

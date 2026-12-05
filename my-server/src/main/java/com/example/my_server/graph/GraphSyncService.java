@@ -4,6 +4,7 @@ import com.example.my_server.ai.ChunkSyncService;
 import com.example.my_server.domain.CodeSnippet;
 import com.example.my_server.domain.CodeSnippetVariant;
 import com.example.my_server.domain.PortfolioItem;
+import com.example.my_server.domain.PortfolioItemType;
 import com.example.my_server.domain.Post;
 import com.example.my_server.domain.SkillLevel;
 import com.example.my_server.repository.CodeSnippetRepository;
@@ -26,7 +27,7 @@ import java.util.stream.Collectors;
 /**
  * MySQL(원본) → Neo4j(파생 그래프) 동기화. 그래프는 언제든 MySQL에서 다시 만들 수 있다(resyncAll).
  *
- * 노드: Note(Archive 글) · Code(Codebase 글) · Project(포트폴리오 프로젝트·경력) · Skill(기술, 언어 포함) · Category(Notes 분류) · Purpose(Codebase 용도)
+ * 노드: Note(Archive 글) · Code(Codebase 글) · Project(포트폴리오 프로젝트 — 경력은 넣지 않는다) · Skill(기술, 언어 포함) · Category(Notes 분류) · Purpose(Codebase 용도)
  * 관계: (Note)-[:IN_CATEGORY]->(Category)-[:SUBCATEGORY_OF]->(Category)
  *       (Note|Code)-[:ABOUT]->(Skill)          ← 글에서 고른 '관련 기술'
  *       (Note|Code)-[:RELATED_TO]->(Project)   ← 글에서 고른 '관련 프로젝트'
@@ -180,7 +181,8 @@ public class GraphSyncService
     @Transactional(readOnly = true)
     public void syncProject(Long id)
     {
-        portfolioItemRepository.findById(id).ifPresentOrElse(
+        // 경력(EXPERIENCE)은 그래프에 넣지 않는다 — 프로젝트로 바뀌었거나 지워졌으면 노드도 지운다
+        portfolioItemRepository.findById(id).filter(GraphSyncService::isProject).ifPresentOrElse(
                 item -> neo4j.run(PROJECT_UPSERT, projectParams(item)),
                 () -> neo4j.run(DELETE_PROJECT, Map.of("id", id)));
         cleanup();
@@ -212,7 +214,7 @@ public class GraphSyncService
         ensureSchema();
         syncSkills();
 
-        List<PortfolioItem> items = portfolioItemRepository.findAll();
+        List<PortfolioItem> items = portfolioItemRepository.findAll().stream().filter(GraphSyncService::isProject).toList();
         items.forEach(item -> neo4j.run(PROJECT_UPSERT, projectParams(item)));
         Set<Long> projectIds = items.stream().map(PortfolioItem::getId).collect(Collectors.toSet());
 
@@ -268,7 +270,13 @@ public class GraphSyncService
 
     private Set<Long> existingProjectIds()
     {
-        return portfolioItemRepository.findAll().stream().map(PortfolioItem::getId).collect(Collectors.toSet());
+        return portfolioItemRepository.findAll().stream().filter(GraphSyncService::isProject)
+                .map(PortfolioItem::getId).collect(Collectors.toSet());
+    }
+
+    static boolean isProject(PortfolioItem item)
+    {
+        return item.getType() == PortfolioItemType.PROJECT;
     }
 
     private static Map<String, Object> counts(List<Map<String, Object>> rows)
