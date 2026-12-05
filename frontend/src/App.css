@@ -4455,7 +4455,7 @@ html:not([data-reduce-motion]) .sb-fill { animation: sb-grow 0.9s cubic-bezier(0
 .cat-card:hover { border-color: var(--accent); transform: translateY(-1px); }
 .cat-card .cat-thumb { width: 100%; }
 .cat-card-title { font-size: 0.88rem; font-weight: 600; line-height: 1.4; word-break: keep-all; }
-.cat-card--code { justify-content: space-between; min-height: 4.6rem; padding: 0.7rem 0.8rem; }
+.cat-card--code { justify-content: flex-start; }
 
 /* 한 줄 목록 — [썸네일 | 제목 / 분류] */
 .cat-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
@@ -4470,9 +4470,18 @@ html:not([data-reduce-motion]) .sb-fill { animation: sb-grow 0.9s cubic-bezier(0
 .cat-row-title { font-size: 0.95rem; font-weight: 600; line-height: 1.35; word-break: keep-all; }
 .cat-row-path, .cat-row-desc { font-size: 0.76rem; color: var(--text-faint); line-height: 1.45; }
 .cat-row-desc { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.cat-row--code { padding: 0.75rem 0.9rem; }
+.cat-row--code { padding: 0.55rem; }
 .cat-langs { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .cat-row--code .cat-langs { flex: none; justify-content: flex-end; max-width: 40%; }
+
+/* 코드 썸네일 — 어두운 편집기 모양, 앞 몇 줄만 */
+.code-thumb {
+  position: relative; overflow: hidden; padding: 0.55rem 0.5rem 0.5rem 0.8rem;
+  background: #16201d; border-color: #26302d; color: #cfe3dc; text-align: left;
+}
+.code-thumb i { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+.code-thumb code { display: block; font-family: var(--font-mono); font-size: 8.5px; line-height: 1.5; white-space: pre; background: none; padding: 0; color: inherit; }
+.cat-row .code-thumb code { font-size: 6.5px; }
 
 @media (max-width: 760px) {
   .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
