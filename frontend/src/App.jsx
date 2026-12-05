@@ -10,6 +10,8 @@ import SiteSwitch from './components/SiteSwitch.jsx'
 import AreaLogo from './components/AreaLogo.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
 import ScrollManager from './components/ScrollManager.jsx'
+import ServerStatus from './components/ServerStatus.jsx'
+import { useDataEpoch } from './lib/serverStatus.js'
 import Home from './pages/Home.jsx'
 import About from './pages/About.jsx'
 import Skills from './pages/Skills.jsx'
@@ -87,6 +89,8 @@ function App() {
   // Codebase는 Archive 안(오른쪽 사이드바)으로 들어갔으므로 헤더 로고는 둘 다 Archive 홈으로 간다.
   const areaName = /^\/(archive|codebase|notes)/.test(location.pathname) ? 'archive' : null
   // Codebase 작성·수정 화면만 넓은 폭(홈과 같은 1240px)을 쓴다.
+  // 집 서버와 다시 연결되면 값이 바뀌어 화면(Routes)을 새로 그린다 → 사본 대신 최신 데이터를 다시 불러온다
+  const dataEpoch = useDataEpoch()
   const wideMain = location.pathname === '/' || /^\/codebase\/(new|\d+\/edit)$/.test(location.pathname)
 
   return (
@@ -109,7 +113,7 @@ function App() {
             </header>
 
             <main className={`site-main${wideMain ? ' site-main--home' : ''}`}>
-              <Routes>
+              <Routes key={dataEpoch}>
                 <Route path="/" element={<Home />} />
                 {/* 영역별 전용 페이지 — 홈은 각 영역의 Overview, 자세한 내용은 여기 */}
                 <Route path="/about" element={<About full />} />
@@ -145,6 +149,7 @@ function App() {
             </main>
             <SiteFooter />
             <FloatingNav />
+            <ServerStatus />
           </div>
         </ActiveSectionProvider>
       </AuthProvider>

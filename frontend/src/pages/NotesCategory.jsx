@@ -5,12 +5,23 @@ import { resolveImageSrc } from '../lib/api.js'
 
 const PREVIEW = 6 // 하위 분류마다 미리 보여 줄 글 수
 
-// 글 썸네일 — 본문 첫 그림(서버가 thumbnail로 내려 줌). 없으면 분류 이름을 적은 칸.
-export function Thumb({ src, label }) {
-  if (src) return <img className="cat-thumb" src={resolveImageSrc(src)} alt="" loading="lazy" />
+// 대분류별 표지 색 — 그림 없는 글의 대신 표지(아래 Thumb)에 쓴다. 목록에 없는 대분류는 회색.
+const COVER_COLOR = {
+  CS: '#0f6656', Database: '#2f6fb5', 'Graph DB': '#2f6fb5', AI: '#6f4aa8', Language: '#0e7490',
+  Backend: '#4d7c0f', Frontend: '#c2410c', DevOps: '#a16207', Tools: '#5f6965', Experience: '#b23b3b', ETC: '#b07d12',
+}
+
+// 글 썸네일 — 글의 요약 그림(서버가 thumbnail로 내려 줌).
+// 그림이 없는 글은 [대분류 색 띠 + 제목 + 분류]로 만든 표지를 대신 보여 준다.
+// 개념 글이 아닌 기록(시험 준비, 실습 경험)은 그림이 있어도 표지로 통일한다.
+const COVER_ONLY = new Set(['토익스피킹', '한국전력기술'])
+
+export function Thumb({ src, title, path }) {
+  if (src && !COVER_ONLY.has(path[1])) return <img className="cat-thumb" src={resolveImageSrc(src)} alt="" loading="lazy" />
   return (
-    <span className="cat-thumb cat-thumb--empty" aria-hidden="true">
-      {label}
+    <span className="cat-thumb cat-cover" style={{ '--c': COVER_COLOR[path[0]] ?? '#5f6965' }} aria-hidden="true">
+      <b>{title}</b>
+      <small>{path.slice(1).join(' › ') || path[0]}</small>
     </span>
   )
 }
@@ -21,7 +32,7 @@ function PostRow({ post }) {
   return (
     <li>
       <Link to={`/archive/${post.id}`} className="cat-row">
-        <Thumb src={post.thumbnail} label={path[path.length - 1]} />
+        <Thumb src={post.thumbnail} title={post.title} path={path} />
         <span className="cat-row-text">
           <span className="cat-row-title">{post.title}</span>
           <span className="cat-row-path">{path.join(' › ')}</span>
@@ -37,7 +48,7 @@ function PostCard({ post }) {
   return (
     <li>
       <Link to={`/archive/${post.id}`} className="cat-card">
-        <Thumb src={post.thumbnail} label={path[path.length - 1]} />
+        <Thumb src={post.thumbnail} title={post.title} path={path} />
         <span className="cat-card-title">{post.title}</span>
       </Link>
     </li>

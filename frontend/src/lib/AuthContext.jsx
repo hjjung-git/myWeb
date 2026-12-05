@@ -19,6 +19,12 @@ export function AuthProvider({ children }) {
     refresh().finally(() => setLoading(false))
   }, [refresh])
 
+  // 서버 연결이 끊겼다 돌아오면 관리자 상태를 다시 확인한다
+  useEffect(() => {
+    window.addEventListener('server-online', refresh)
+    return () => window.removeEventListener('server-online', refresh)
+  }, [refresh])
+
   async function login(code) {
     const data = await apiMutate('/api/auth/admin', 'POST', { code })
     setIsAdmin(Boolean(data.adminMode))

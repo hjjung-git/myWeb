@@ -19,23 +19,11 @@ function Langs({ snippet }) {
   )
 }
 
-// 코드 썸네일 — 첫 코드 블록의 앞 몇 줄(서버가 preview로 내려 줌)을 작은 편집기 모양으로. 왼쪽 띠는 첫 언어 색.
-function CodeThumb({ snippet }) {
-  const lang = languagesOf(snippet)[0]
-  return (
-    <span className="cat-thumb code-thumb" aria-hidden="true">
-      <i style={{ background: languageColor(lang) }} />
-      <code>{snippet.preview ?? snippet.title}</code>
-    </span>
-  )
-}
-
-// 코드 한 줄 — [썸네일 | 제목 / 한 줄 설명 | 언어]
+// 코드 한 줄 — [제목 / 한 줄 설명 | 언어]
 function SnippetRow({ snippet }) {
   return (
     <li>
       <Link to={`/codebase/${snippet.id}`} className="cat-row cat-row--code">
-        <CodeThumb snippet={snippet} />
         <span className="cat-row-text">
           <span className="cat-row-title">{snippet.title}</span>
           {snippet.description && <span className="cat-row-desc">{snippet.description}</span>}
@@ -50,7 +38,6 @@ function SnippetCard({ snippet }) {
   return (
     <li>
       <Link to={`/codebase/${snippet.id}`} className="cat-card cat-card--code">
-        <CodeThumb snippet={snippet} />
         <span className="cat-card-title">{snippet.title}</span>
         <Langs snippet={snippet} />
       </Link>

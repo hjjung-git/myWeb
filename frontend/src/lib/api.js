@@ -3,6 +3,8 @@
 // 이때는 브라우저 기준으로 프론트/백엔드가 같은 origin이라 BASE_URL이 비어 있어도 그대로 동작한다.
 // 배포 시에는 프론트(Cloudflare Pages)와 백엔드(Cloudflare Tunnel)가 서로 다른 origin이 되므로,
 // Cloudflare Pages 환경변수로 VITE_API_BASE_URL(예: https://api.<내 서브도메인>)을 지정해야 한다.
+import { reportOk, reportFail, noteSnapshot, isUnreachable } from './serverStatus.js'
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 
 function resolveUrl(path) {
@@ -41,12 +43,53 @@ async function handleResponse(res, path) {
 export async function apiGet(path) {
   // credentials: 'include' — same-origin(로컬 개발)에서는 'same-origin'과 동일하게 동작하고,
   // cross-origin(배포 후 Pages ↔ Tunnel)에서도 세션 쿠키를 실어 보내려면 이 값이어야 한다.
-  const res = await fetch(resolveUrl(path), { credentials: 'include' })
+  let res
+  try {
+    res = await fetch(resolveUrl(path), { credentials: 'include', signal: AbortSignal.timeout(8000) })
+  } catch (err) {
+    if (isUnreachable(err)) return fromSnapshot(path, err)
+    throw err
+  }
+  if (isUnreachable(res)) return fromSnapshot(path, new Error(`서버 연결 실패 (${res.status})`))
   if (!res.ok) {
     throw new Error(`요청 실패 (${res.status}): ${path}`)
   }
+  reportOk()
   return res.json()
 }
+
+// ── 사본(snapshot) ─────────────────────────────────────────────
+// 빌드 때 scripts/snapshot.mjs가 public/snapshot/에 공개 데이터와 이미지를 받아 둔다.
+// 집 서버에 닿지 않으면 그 사본을 대신 돌려주고, 화면 구석의 ServerStatus가 "사본 보는 중"을 알린다.
+let manifestPromise = null
+function loadManifest() {
+  manifestPromise ??= fetch('/snapshot/manifest.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null)
+  return manifestPromise
+}
+
+async function fromSnapshot(path, err) {
+  reportFail()
+  const manifest = await loadManifest()
+  const file = manifest?.files?.[path]
+  if (!file) throw err // 사본에 없는 요청(관리자 기능 등)은 원래대로 실패
+  const res = await fetch(`/snapshot/${file}`)
+  if (!res.ok) throw err
+  noteSnapshot(manifest.savedAt)
+  return res.json()
+}
+
+// 서버 이미지(/api/images/숫자)가 안 열리면 사본 이미지로 바꿔 끼운다 — 페이지 전체에 한 번만 건다.
+document.addEventListener('error', async (e) => {
+  const img = e.target
+  if (!(img instanceof HTMLImageElement) || img.dataset.snapshot) return
+  const id = img.src.match(/\/api\/images\/(\d+)/)?.[1]
+  if (!id) return
+  img.dataset.snapshot = '1'
+  const file = (await loadManifest())?.images?.[id]
+  if (file) img.src = `/snapshot/images/${file}`
+}, true)
 
 // POST/PUT/DELETE 등 상태를 바꾸는 요청 — CSRF가 켜져 있어서 매번 토큰을 먼저 받아온 뒤 보낸다.
 export async function apiMutate(path, method, body) {
