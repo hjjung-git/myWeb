@@ -13,6 +13,13 @@ export const PHASES = {
 
 export const RELEASES = [
   {
+    version: '5.14',
+    date: '2026-12-06',
+    title: 'Notes 소분류 순서',
+    areas: ['화면'],
+    items: ['Notes 사이드바의 소분류를 이름순 대신 추가한 순서로 — 강의 섹션이 강의 순서대로 보인다'],
+  },
+  {
     version: '5.13',
     date: '2026-12-05',
     title: '패치 노트',

@@ -35,12 +35,24 @@ function newNode(name, path) {
   return { name, path, posts: [], children: new Map() }
 }
 
+// 소분류는 강의 섹션처럼 순서가 있는 경우가 많아, 이름순 대신 추가한 순서(가장 먼저 쓴 글의 id)로 둔다.
+// 대분류·중분류는 지금처럼 이름순.
+function firstId(node) {
+  const ids = [...node.posts.map((p) => p.id), ...[...node.children.values()].map(firstId)]
+  return ids.length ? Math.min(...ids) : Infinity
+}
+
+function compareChildren(depth) {
+  if (depth === 2) return (a, b) => firstId(a) - firstId(b)
+  return (a, b) => compareName(a.name, b.name)
+}
+
 function finalize(node) {
   return {
     name: node.name,
     path: node.path,
     posts: node.posts.sort(byId),
-    children: [...node.children.values()].sort((a, b) => compareName(a.name, b.name)).map(finalize),
+    children: [...node.children.values()].sort(compareChildren(node.path.length)).map(finalize),
   }
 }
 
