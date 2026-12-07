@@ -13,6 +13,17 @@ export const PHASES = {
 
 export const RELEASES = [
   {
+    version: '5.15',
+    date: '2026-12-07',
+    title: '교육 수료증 여러 장 · 헤더 정리',
+    areas: ['화면', '서버'],
+    items: [
+      '교육 수료증을 사진·PDF 여러 개 첨부 — 여러 파일을 한 번에 골라 올리고 하나씩 삭제',
+      '기존 수료증은 첨부 목록으로 자동 이동',
+      '헤더의 Archive 홈 아이콘 제거 — 모바일에서 버전 표시와 겹치던 문제',
+    ],
+  },
+  {
     version: '5.14',
     date: '2026-12-06',
     title: 'Notes 소분류 순서',

@@ -1,7 +1,9 @@
 package com.example.my_server.service;
 
 import com.example.my_server.domain.Education;
+import com.example.my_server.domain.EducationFile;
 import com.example.my_server.exception.PostNotFoundException;
+import com.example.my_server.repository.EducationFileRepository;
 import com.example.my_server.repository.EducationRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -27,10 +29,12 @@ public class EducationServiceImpl implements EducationService
     private String uploadDir;
 
     private final EducationRepository educationRepository;
+    private final EducationFileRepository educationFileRepository;
 
-    public EducationServiceImpl(EducationRepository educationRepository)
+    public EducationServiceImpl(EducationRepository educationRepository, EducationFileRepository educationFileRepository)
     {
         this.educationRepository = educationRepository;
+        this.educationFileRepository = educationFileRepository;
     }
 
     private Path educationsDir()
@@ -86,42 +90,70 @@ public class EducationServiceImpl implements EducationService
         Education existing = findById(id);
         deleteFileIfExists(existing.getCertificateStoredName());
         deleteFileIfExists(existing.getPosterStoredName());
+        List<EducationFile> files = educationFileRepository.findAllByEducationIdOrderByDisplayOrderAscIdAsc(id);
+        files.forEach(f -> deleteFileIfExists(f.getStoredName()));
+        educationFileRepository.deleteAll(files);
         educationRepository.deleteById(id);
     }
 
     @Override
-    @Transactional
-    public Education storeCertificateFile(Long id, MultipartFile file)
+    public List<EducationFile> listFiles(Long id)
     {
-        Education existing = findById(id);
-        String contentType = detectType(file, true);
+        return educationFileRepository.findAllByEducationIdOrderByDisplayOrderAscIdAsc(id);
+    }
 
-        // 기존 파일이 있으면 교체 전에 지운다 (디스크에 안 쓰는 파일이 계속 쌓이는 걸 막는다)
-        deleteFileIfExists(existing.getCertificateStoredName());
-
-        String storedName = saveFile(file, contentType);
-        existing.setCertificateStoredName(storedName);
-        existing.setCertificateOriginalName(file.getOriginalFilename());
-        existing.setCertificateContentType(contentType);
-        return existing;
+    @Override
+    public boolean hasFiles(Long id)
+    {
+        return educationFileRepository.existsByEducationId(id);
     }
 
     @Override
     @Transactional
-    public Education deleteCertificateFile(Long id)
+    public List<EducationFile> addFiles(Long id, List<MultipartFile> files)
     {
-        Education existing = findById(id);
-        deleteFileIfExists(existing.getCertificateStoredName());
-        existing.setCertificateStoredName(null);
-        existing.setCertificateOriginalName(null);
-        existing.setCertificateContentType(null);
-        return existing;
+        findById(id);
+        if (files == null || files.isEmpty()) {
+            throw new IllegalArgumentException("업로드할 파일이 없습니다.");
+        }
+        // 형식부터 전부 확인한 뒤 저장한다 — 중간에 잘못된 파일이 있으면 아무것도 남기지 않는다.
+        List<String> types = files.stream().map(f -> detectType(f, true)).toList();
+
+        List<EducationFile> existing = listFiles(id);
+        int order = existing.isEmpty() ? 0 : existing.get(existing.size() - 1).getDisplayOrder() + 1;
+        for (int i = 0; i < files.size(); i++) {
+            MultipartFile file = files.get(i);
+            EducationFile saved = new EducationFile();
+            saved.setEducationId(id);
+            saved.setStoredName(saveFile(file, types.get(i)));
+            saved.setOriginalName(file.getOriginalFilename());
+            saved.setContentType(types.get(i));
+            saved.setDisplayOrder(order++);
+            educationFileRepository.save(saved);
+        }
+        return listFiles(id);
     }
 
     @Override
-    public Resource loadCertificateFile(Long id)
+    @Transactional
+    public void deleteFile(Long id, Long fileId)
     {
-        return loadFile(findById(id).getCertificateStoredName(), "수료증");
+        EducationFile file = findFile(id, fileId);
+        deleteFileIfExists(file.getStoredName());
+        educationFileRepository.delete(file);
+    }
+
+    @Override
+    public EducationFile findFile(Long id, Long fileId)
+    {
+        return educationFileRepository.findByIdAndEducationId(fileId, id)
+                .orElseThrow(() -> new PostNotFoundException("해당 첨부 파일을 찾을 수 없습니다."));
+    }
+
+    @Override
+    public Resource loadFile(Long id, Long fileId)
+    {
+        return loadFile(findFile(id, fileId).getStoredName(), "첨부");
     }
 
     @Override

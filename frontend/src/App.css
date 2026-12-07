@@ -603,6 +603,10 @@ button, .btn-primary, .btn-secondary, .btn-danger {
   gap: 0.5rem;
   margin-top: 0.75rem;
 }
+/* 수료증 여러 개 — 파일 사이 간격 */
+.cert-file-item + .cert-file-item {
+  margin-top: 1.75rem;
+}
 .cert-upload-row {
   display: flex;
   align-items: center;

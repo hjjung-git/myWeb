@@ -12,13 +12,13 @@ public record EducationSummaryResponse(
         boolean hasPoster,
         boolean hasProjectUrl
 ) {
-    public static EducationSummaryResponse from(Education education) {
+    public static EducationSummaryResponse from(Education education, boolean hasFiles) {
         return new EducationSummaryResponse(
                 education.getId(),
                 education.getName(),
                 education.getInstitution(),
                 education.getPeriodText(),
-                education.getCertificateStoredName() != null,
+                hasFiles,
                 education.getPosterStoredName() != null,
                 education.getProjectUrl() != null && !education.getProjectUrl().isBlank()
         );

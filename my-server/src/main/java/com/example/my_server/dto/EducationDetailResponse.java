@@ -1,6 +1,9 @@
 package com.example.my_server.dto;
 
 import com.example.my_server.domain.Education;
+import com.example.my_server.domain.EducationFile;
+
+import java.util.List;
 
 public record EducationDetailResponse(
         Long id,
@@ -9,14 +12,13 @@ public record EducationDetailResponse(
         String periodText,
         String description,
         String projectUrl,
-        String certificateOriginalName,
-        boolean hasCertificateFile,
-        String certificateContentType,
         boolean hasPoster,
         String posterOriginalName,
-        Integer displayOrder
+        Integer displayOrder,
+        // 수료증 사진·PDF 여러 개 (올린 순서)
+        List<EducationFileResponse> files
 ) {
-    public static EducationDetailResponse from(Education education) {
+    public static EducationDetailResponse from(Education education, List<EducationFile> files) {
         return new EducationDetailResponse(
                 education.getId(),
                 education.getName(),
@@ -24,12 +26,10 @@ public record EducationDetailResponse(
                 education.getPeriodText(),
                 education.getDescription(),
                 education.getProjectUrl(),
-                education.getCertificateOriginalName(),
-                education.getCertificateStoredName() != null,
-                education.getCertificateContentType(),
                 education.getPosterStoredName() != null,
                 education.getPosterOriginalName(),
-                education.getDisplayOrder()
+                education.getDisplayOrder(),
+                files.stream().map(EducationFileResponse::from).toList()
         );
     }
 }

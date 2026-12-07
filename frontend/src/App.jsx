@@ -8,7 +8,6 @@ import PatchNotesButton from './components/PatchNotesButton.jsx'
 import FloatingNav from './components/FloatingNav.jsx'
 import TabNav from './components/TabNav.jsx'
 import SiteSwitch from './components/SiteSwitch.jsx'
-import AreaLogo from './components/AreaLogo.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
 import ScrollManager from './components/ScrollManager.jsx'
 import ServerStatus from './components/ServerStatus.jsx'
@@ -88,8 +87,6 @@ function App() {
     document.title = area ? `${area} · 정현진` : '정현진 — 포트폴리오 · Archive'
   }, [location.pathname])
 
-  // Codebase는 Archive 안(오른쪽 사이드바)으로 들어갔으므로 헤더 로고는 둘 다 Archive 홈으로 간다.
-  const areaName = /^\/(archive|codebase|notes)/.test(location.pathname) ? 'archive' : null
   // Codebase 작성·수정 화면만 넓은 폭(홈과 같은 1240px)을 쓴다.
   // 집 서버와 다시 연결되면 값이 바뀌어 화면(Routes)을 새로 그린다 → 사본 대신 최신 데이터를 다시 불러온다
   const dataEpoch = useDataEpoch()
@@ -105,8 +102,6 @@ function App() {
               <div className="header-left">
                 <Link to="/" className="brand">myWeb</Link>
                 <SiteSwitch />
-                {/* Archive·Codebase에서는 같은 자리(헤더)에 그 영역 홈으로 가는 로고 */}
-                {areaName && <AreaLogo area={areaName} />}
               </div>
               <TabNav />
               <div className="header-actions">
