@@ -13,6 +13,13 @@ export const PHASES = {
 
 export const RELEASES = [
   {
+    version: '5.16',
+    date: '2026-12-07',
+    title: 'AI 질문 답변 읽기 쉽게 · 로그인 유지 1시간',
+    areas: ['서버'],
+    items: ['AI 질문 답변을 문단 나누기·목록·굵은 글씨로 정리해서 보여 줌', '관리자 로그인 유지 시간 30분 → 1시간'],
+  },
+  {
     version: '5.15',
     date: '2026-12-07',
     title: '교육 수료증 여러 장 · 헤더 정리',
