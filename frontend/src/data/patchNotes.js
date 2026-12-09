@@ -13,6 +13,13 @@ export const PHASES = {
 
 export const RELEASES = [
   {
+    version: '5.17',
+    date: '2026-12-09',
+    title: 'AI 질문 안내',
+    areas: ['화면'],
+    items: ['AI 질문을 고르면 답의 근거(Archive의 글과 코드만)와 동작 방식을 짧게 안내'],
+  },
+  {
     version: '5.16',
     date: '2026-12-07',
     title: 'AI 질문 답변 읽기 쉽게 · 로그인 유지 1시간',

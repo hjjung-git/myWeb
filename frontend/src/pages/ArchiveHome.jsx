@@ -180,6 +180,15 @@ function ArchiveHome() {
         )}
       </div>
 
+      {/* 방문자용 안내 — AI 질문이 무엇을 근거로 답하는지 */}
+      {asking && !inConversation && (
+        <p className="home-ask-note">
+          AI 질문은 이 Archive에 쓴 <strong>글(Notes)과 코드(Codebase)만 근거로</strong> 답합니다.
+          글·기술·프로젝트를 관계로 엮어 두어 관련 자료를 함께 찾고, 답마다 근거 글을 링크로 보여 줍니다.
+          저장된 글에 없는 내용은 찾지 못했다고 답합니다.
+        </p>
+      )}
+
       {asking && chat.quota && (
         <p className="home-quota" aria-live="polite">
           {chat.quota.unlimited

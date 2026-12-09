@@ -4435,6 +4435,12 @@ html:not([data-reduce-motion]) .sb-fill { animation: sb-grow 0.9s cubic-bezier(0
 
 /* AI 질문: 방문자 남은 질문 수 (검색창 바로 아래, 작게) */
 .home-quota { margin: 0.55rem auto 0; max-width: 100%; text-align: center; font-size: 0.8rem; color: var(--text-faint); letter-spacing: 0.01em; }
+.home-ask-note {
+  margin: 0.75rem auto 0; max-width: 34rem; padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+  text-align: center; font-size: 0.82rem; line-height: 1.6; color: var(--text-dim);
+}
+.home-ask-note strong { color: var(--text); font-weight: 600; }
 
 /* ---- 분류 홈: Notes(/notes?category=…) · Codebase(/codebase?topic=…) (2026-12) ---- */
 .sidebar-title a { color: inherit; text-decoration: none; }
