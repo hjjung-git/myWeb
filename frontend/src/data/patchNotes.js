@@ -13,6 +13,13 @@ export const PHASES = {
 
 export const RELEASES = [
   {
+    version: '5.18',
+    date: '2026-12-09',
+    title: '목록으로 돌아올 때 스크롤 끊김 수정',
+    areas: ['화면'],
+    items: ['상세 화면에서 목록으로 돌아올 때 보던 위치로 끊김 없이 바로 이동'],
+  },
+  {
     version: '5.17',
     date: '2026-12-09',
     title: 'AI 질문 안내',

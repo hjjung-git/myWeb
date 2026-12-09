@@ -12,6 +12,17 @@ const savedPositions = new Map() // "pathname+search" -> scrollY
 const WAIT_MS = 1500
 const USER_EVENTS = ['wheel', 'touchstart', 'keydown', 'mousedown']
 
+// html에 scroll-behavior: smooth가 걸려 있어 scrollTo도 애니메이션이 된다.
+// 위치 복원은 매 프레임 다시 맞추므로, 애니메이션이 계속 새로 시작되며 끊겨 보였다.
+// 복원·맨 위 이동은 브라우저 뒤로가기처럼 애니메이션 없이 바로 옮긴다.
+function jumpTo(y) {
+  const root = document.documentElement
+  const prev = root.style.scrollBehavior
+  root.style.scrollBehavior = 'auto'
+  window.scrollTo(0, y)
+  root.style.scrollBehavior = prev
+}
+
 function scrollWhenReady(getTarget) {
   let stopped = false
   let frame = 0
@@ -36,7 +47,7 @@ function scrollWhenReady(getTarget) {
     }
     if (typeof target?.y === 'number') {
       const maxY = document.documentElement.scrollHeight - window.innerHeight
-      window.scrollTo(0, Math.max(0, Math.min(target.y, maxY)))
+      jumpTo(Math.max(0, Math.min(target.y, maxY)))
       if (maxY >= target.y) {
         stop()
         return
@@ -93,7 +104,7 @@ function ScrollManager() {
         return element ? { element } : null
       })
     }
-    window.scrollTo(0, 0)
+    jumpTo(0)
     return undefined
     // location.key가 바뀔 때(= 실제로 이동했을 때)만 실행한다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
