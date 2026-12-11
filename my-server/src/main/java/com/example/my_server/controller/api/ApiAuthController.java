@@ -10,6 +10,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.RememberMeServices;
+import org.springframework.security.web.authentication.logout.LogoutHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -39,12 +41,15 @@ public class ApiAuthController {
 
     private final AuthenticationManager authenticationManager;
     private final LoginAttemptService loginAttemptService;
+    private final RememberMeServices rememberMeServices;
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
     public ApiAuthController(AuthenticationManager authenticationManager,
-                              LoginAttemptService loginAttemptService) {
+                              LoginAttemptService loginAttemptService,
+                              RememberMeServices rememberMeServices) {
         this.authenticationManager = authenticationManager;
         this.loginAttemptService = loginAttemptService;
+        this.rememberMeServices = rememberMeServices;
     }
 
     // React 등 JSON 클라이언트가 상태를 바꾸는 요청(로그인 포함) 전에
@@ -78,6 +83,8 @@ public class ApiAuthController {
             context.setAuthentication(authResult);
             SecurityContextHolder.setContext(context);
             securityContextRepository.saveContext(context, httpRequest, httpResponse);
+            // 로그인 유지 쿠키 발급(REMEMBER_ME_KEY가 없으면 아무것도 하지 않는다)
+            rememberMeServices.loginSuccess(httpRequest, httpResponse, authResult);
 
             loginAttemptService.loginSucceeded(ip);
             return Map.of("adminMode", true);
@@ -88,7 +95,11 @@ public class ApiAuthController {
     }
 
     @PostMapping("/logout")
-    public Map<String, Object> logout(HttpServletRequest httpRequest) {
+    public Map<String, Object> logout(HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+        // 로그인 유지 쿠키도 지워야, 로그아웃 뒤 다음 요청에서 자동으로 다시 로그인되지 않는다
+        if (rememberMeServices instanceof LogoutHandler handler) {
+            handler.logout(httpRequest, httpResponse, SecurityContextHolder.getContext().getAuthentication());
+        }
         httpRequest.getSession().invalidate();
         SecurityContextHolder.clearContext();
         return Map.of("adminMode", false);

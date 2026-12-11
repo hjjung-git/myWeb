@@ -10,6 +10,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.authentication.NullRememberMeServices;
+import org.springframework.security.web.authentication.RememberMeServices;
+import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -32,6 +36,31 @@ public class SecurityConfig
     // 기본값은 로컬에서 vite dev server를 직접 다른 포트로 띄워 테스트할 때를 대비한 것.
     @Value("${app.cors.allowed-origin:http://localhost:5173}")
     private String allowedOrigin;
+
+    // 로그인 유지(remember-me) 키 — 비어 있으면 기능을 끈다. 값은 서버 환경변수 REMEMBER_ME_KEY에만 둔다.
+    @Value("${myweb.auth.remember-me-key:}")
+    private String rememberMeKey;
+
+    @Value("${myweb.auth.remember-me-days:30}")
+    private int rememberMeDays;
+
+    private boolean rememberMeEnabled()
+    { return rememberMeKey != null && rememberMeKey.length() >= 32; }
+
+    // 로그인 유지 쿠키: 서명(키 + 아이디 + 만료 시각 + 비밀번호 해시)만 담고, 서버 메모리에 기대지 않으므로
+    // 백엔드를 재시작해도 유효하다. 관리자 비밀번호나 키를 바꾸면 기존 쿠키는 전부 무효가 된다.
+    @Bean
+    public RememberMeServices rememberMeServices(UserDetailsService userDetailsService)
+    {
+        if (!rememberMeEnabled())
+            return new NullRememberMeServices();
+        TokenBasedRememberMeServices services = new TokenBasedRememberMeServices(rememberMeKey, userDetailsService);
+        services.setCookieName("myweb_remember");
+        services.setAlwaysRemember(true);                         // 로그인 화면에 체크박스가 없으므로 항상 유지
+        services.setTokenValiditySeconds(rememberMeDays * 24 * 60 * 60);
+        services.setUseSecureCookie(true);                        // HTTPS(Cloudflare Tunnel)에서만 전송
+        return services;
+    }
 
     @Bean
     public BCryptPasswordEncoder bCryptPasswordEncoder()
@@ -58,8 +87,12 @@ public class SecurityConfig
     { return config.getAuthenticationManager(); }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception
+    public SecurityFilterChain filterChain(HttpSecurity http, RememberMeServices rememberMeServices) throws Exception
     {
+        // 로그인 유지 쿠키가 있으면 세션이 없어도(브라우저 재시작·서버 재시작 뒤) 자동으로 다시 로그인한다
+        if (rememberMeEnabled())
+            http.rememberMe(rm -> rm.rememberMeServices(rememberMeServices).key(rememberMeKey));
+
         http
                 // CORS: 배포 후 프론트(Cloudflare Pages)·백엔드(Cloudflare Tunnel) origin 분리에 대응
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
